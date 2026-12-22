@@ -9,7 +9,7 @@ env:
   MPV_REF:    master
 
   CURL_REPO:  https://github.com/curl/curl.git
-  CURL_REF:   curl-8_23_0
+  CURL_REF:   curl-8_24_0
 
   FFMPEG_REPO: https://github.com/FFmpeg/FFmpeg.git
   FFMPEG_REF:  release/8.1
@@ -111,25 +111,24 @@ jobs:
           DEBEMAIL: "actions@github.com"
           DEBFULLNAME: "GitHub Actions"
         run: |
-          if [ ! -f debian/changelog ] || grep -q "Fake entry" debian/changelog; then
-            D=$(git log -1 --format=%ct 2>/dev/null | xargs -r -I{} date -u -d @{} +%y%m%d 2>/dev/null \
-                || date -u +%y%m%d)
-            SHA=$(git rev-parse --short=7 HEAD 2>/dev/null || echo "0000000")
-            FV=$(cat build_deps/ffmpeg/RELEASE | cut -d- -f1)
-            FD=$(git -C build_deps/ffmpeg log -1 --format=%ct 2>/dev/null \
-                 | xargs -r -I{} date -u -d @{} +%y%m%d 2>/dev/null \
-                 || date -u +%y%m%d)
-            FSHA=$(git -C build_deps/ffmpeg rev-parse --short=7 HEAD 2>/dev/null || echo "0000000")
-            VER="0.${D}.${SHA}+ffmpeg${FV}-${FD}.${FSHA}~ubuntu22.04"
+          MV=$(cat MPV_VERSION | cut -d- -f1)
+          MD=$(git log -1 --format=%ct 2>/dev/null | xargs -r -I{} date -u -d @{} +%y%m%d 2>/dev/null \
+              || date -u +%y%m%d)
+          MSHA=$(git rev-parse --short=7 HEAD 2>/dev/null || echo "0000000")
+          FV=$(cat build_deps/ffmpeg/RELEASE | cut -d- -f1)
+          FD=$(git -C build_deps/ffmpeg log -1 --format=%ct 2>/dev/null \
+               | xargs -r -I{} date -u -d @{} +%y%m%d 2>/dev/null \
+               || date -u +%y%m%d)
+          FSHA=$(git -C build_deps/ffmpeg rev-parse --short=7 HEAD 2>/dev/null || echo "0000000")
+          VER="${MV}-${MD}.${MSHA}+ffmpeg${FV}-${FD}.${FSHA}~ubuntu22.04"
 
-            rm -f debian/changelog
-            dch --create \
-              --package mpv \
-              --newversion "${VER}" \
-              --distribution jammy \
-              --urgency medium \
-              "Automated build from GitHub Actions."
-          fi
+          rm -f debian/changelog
+          dch --create \
+            --package mpv \
+            --newversion "${VER}" \
+            --distribution jammy \
+            --urgency medium \
+            "Automated build."
 
       # ------------------------------------------------------------------
       # 8. Сборка (debian/rules сам соберёт curl/ffmpeg/…)

@@ -69,10 +69,6 @@ libcurl_config: prepare_build
 
 libcurl_build: libcurl_config
 	make -C $(BUILD_SRC_DIR)/curl_build install $(MFLAGS)
-# 	pc_file=$(BUILD_DEST_DIR)/lib/pkgconfig/libcurl.pc; \
-# 	full_libs=$$(PKG_CONFIG_PATH=$(BUILD_DEST_DIR)/lib/pkgconfig \
-# 		pkg-config --static --libs libcurl); \
-# 	sed -i "s|^Libs:.*|Libs: $$full_libs|" $$pc_file
 
 ffnvcodec_build: prepare_build
 	make -C $(BUILD_SRC_DIR)/nv-codec-headers PREFIX=$(BUILD_DEST_DIR) install
@@ -128,7 +124,8 @@ ffmpeg_config: ffnvcodec_build vulkan-headers_build
 		--enable-libxml2 \
 		--enable-libxvid \
 		--disable-cuvid \
-		--disable-nvenc
+		--disable-nvenc \
+		--disable-vulkan
 
 ffmpeg_build: ffmpeg_config
 	make -C $(BUILD_SRC_DIR)/ffmpeg_build install $(MFLAGS)
